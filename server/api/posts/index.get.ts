@@ -1,0 +1,69 @@
+import { prisma } from '../../utils/db'
+import { getCurrentUser } from '../../utils/auth'
+
+export default defineEventHandler(async (event) => {
+  try {
+    const query = getQuery(event)
+    const cursor = query.cursor as string | undefined
+    const limit = parseInt(query.limit as string || '10', 10)
+    const userId = query.userId as string | undefined
+
+    const user = await getCurrentUser(event)
+
+    const where = userId ? { authorId: userId } : {}
+
+    const posts = await prisma.post.findMany({
+      where,
+      take: limit + 1,
+      orderBy: { createdAt: 'desc' },
+      cursor: cursor ? { id: cursor } : undefined,
+      skip: cursor ? 1 : 0,
+      select: {
+        id: true,
+        content: true,
+        createdAt: true,
+        authorId: true,
+        _count: {
+          select: {
+            likes: true,
+            comments: true
+          }
+        },
+        likes: user ? {
+          where: { userId: user.id },
+          select: { id: true }
+        } : false,
+        favorites: user ? {
+          where: { userId: user.id },
+          select: { id: true }
+        } : false
+      }
+    })
+
+    const hasMore = posts.length > limit
+    const items = posts.slice(0, limit).map((post: any) => ({
+      id: post.id,
+      content: post.content,
+      createdAt: post.createdAt,
+      authorId: post.authorId,
+      likeCount: post._count.likes,
+      commentCount: post._count.comments,
+      isLiked: user ? (post.likes as { id: string }[]).length > 0 : false,
+      isFavorited: user ? (post.favorites as { id: string }[]).length > 0 : false
+    }))
+
+    return {
+      success: true,
+      data: {
+        items,
+        nextCursor: hasMore ? items[items.length - 1].id : null,
+        hasMore
+      }
+    }
+  } catch (error) {
+    throw createError({
+      statusCode: 500,
+      statusMessage: '获取失败，请稍后重试'
+    })
+  }
+})
