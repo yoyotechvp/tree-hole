@@ -28,23 +28,29 @@ export default function Home() {
       try {
         const response = await fetch('/api/posts')
         const data = await response.json()
-        setPosts(data.posts)
-        setHasMore(data.hasMore)
-        setCursor(data.nextCursor)
-        if (data.posts.length > 0) {
+        setPosts(data.posts || [])
+        setHasMore(data.hasMore || false)
+        setCursor(data.nextCursor || null)
+        if (data.posts && data.posts.length > 0) {
           setLatestPostTime(data.posts[0].createdAt)
         }
       } catch (error) {
-            setLoading(false)
-          }
-        }
+        console.error('Error fetching posts:', error)
+        setPosts([])
+      } finally {
+        setLoading(false)
+      }
+    }
+    fetchPosts()
+  }, [])
 
-        const interval = setInterval(() => {
-          checkNewContent()
-        }, 30000)
+  useEffect(() => {
+    const interval = setInterval(() => {
+      checkNewContent()
+    }, 30000)
 
-        return () => clearInterval(interval)
-      }, [latestPostTime])
+    return () => clearInterval(interval)
+  }, [latestPostTime])
 
   const checkNewContent = async () => {
     if (!latestPostTime) return
@@ -52,7 +58,7 @@ export default function Home() {
     try {
       const response = await fetch(`/api/posts?after=${encodeURIComponent(latestPostTime)}`)
       const data = await response.json()
-      if (data.posts.length > 0) {
+      if (data.posts && data.posts.length > 0) {
         setShowNewContent(true)
       }
     } catch (error) {
@@ -66,7 +72,7 @@ export default function Home() {
     try {
       const response = await fetch(`/api/posts?after=${encodeURIComponent(latestPostTime)}`)
       const data = await response.json()
-      if (data.posts.length > 0) {
+      if (data.posts && data.posts.length > 0) {
         setPosts([...data.posts, ...posts])
         setLatestPostTime(data.posts[0].createdAt)
         setShowNewContent(false)
@@ -84,9 +90,9 @@ export default function Home() {
       const url = cursor ? `/api/posts?cursor=${cursor}` : '/api/posts'
       const response = await fetch(url)
       const data = await response.json()
-      setPosts([...posts, ...data.posts])
-      setHasMore(data.hasMore)
-      setCursor(data.nextCursor)
+      setPosts([...posts, ...(data.posts || [])])
+      setHasMore(data.hasMore || false)
+      setCursor(data.nextCursor || null)
     } catch (error) {
       console.error('Error loading more posts:', error)
     } finally {
