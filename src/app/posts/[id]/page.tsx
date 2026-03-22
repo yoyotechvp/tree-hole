@@ -1,10 +1,11 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, use } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 
-export default function PostDetail({ params }: { params: { id: string } }) {
+export default function PostDetail({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params)
   const [post, setPost] = useState<any>(null)
   const [comments, setComments] = useState<any[]>([])
   const [newComment, setNewComment] = useState('')
@@ -26,7 +27,7 @@ export default function PostDetail({ params }: { params: { id: string } }) {
   useEffect(() => {
     const fetchPost = async () => {
       try {
-        const response = await fetch(`/api/posts?id=${params.id}`)
+        const response = await fetch(`/api/posts?id=${id}`)
         const data = await response.json()
         if (data.posts && data.posts.length > 0) {
           setPost(data.posts[0])
@@ -38,7 +39,7 @@ export default function PostDetail({ params }: { params: { id: string } }) {
 
     const fetchComments = async () => {
       try {
-        const response = await fetch(`/api/posts/${params.id}/comments`)
+        const response = await fetch(`/api/posts/${id}/comments`)
         const data = await response.json()
         setComments(data.comments)
       } catch (error) {
@@ -50,7 +51,7 @@ export default function PostDetail({ params }: { params: { id: string } }) {
 
     fetchPost()
     fetchComments()
-  }, [params.id])
+  }, [id])
 
   const handleLike = async () => {
     if (!isLoggedIn) {
@@ -59,7 +60,7 @@ export default function PostDetail({ params }: { params: { id: string } }) {
     }
 
     try {
-      const response = await fetch(`/api/posts/${params.id}/like`, {
+      const response = await fetch(`/api/posts/${id}/like`, {
         method: 'POST'
       })
       const data = await response.json()
@@ -82,7 +83,7 @@ export default function PostDetail({ params }: { params: { id: string } }) {
     }
 
     try {
-      const response = await fetch(`/api/posts/${params.id}/favorite`, {
+      const response = await fetch(`/api/posts/${id}/favorite`, {
         method: 'POST'
       })
       const data = await response.json()
@@ -113,7 +114,7 @@ export default function PostDetail({ params }: { params: { id: string } }) {
     }
 
     try {
-      const response = await fetch(`/api/posts/${params.id}/comments`, {
+      const response = await fetch(`/api/posts/${id}/comments`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'

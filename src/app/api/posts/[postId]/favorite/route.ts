@@ -2,7 +2,7 @@ import { NextRequest } from 'next/server'
 import prisma from '@/lib/prisma'
 import { verifyToken } from '@/lib/auth'
 
-export async function POST(request: NextRequest, { params }: { params: { postId: string } }) {
+export async function POST(request: NextRequest, { params }: { params: Promise<{ postId: string }> }) {
   try {
     const token = request.cookies.get('token')?.value
     const verifiedToken = verifyToken(token!)
@@ -16,13 +16,14 @@ export async function POST(request: NextRequest, { params }: { params: { postId:
     
     const { userId } = verifiedToken
 
-    const postId = parseInt(params.postId)
+    const { postId } = await params
+    const numericPostId = parseInt(postId)
 
     const existingFavorite = await prisma.favorite.findUnique({
       where: {
         userId_postId: {
           userId,
-          postId
+          postId: numericPostId
         }
       }
     })
@@ -32,7 +33,7 @@ export async function POST(request: NextRequest, { params }: { params: { postId:
         where: {
           userId_postId: {
             userId,
-            postId
+            postId: numericPostId
           }
         }
       })
@@ -49,7 +50,7 @@ export async function POST(request: NextRequest, { params }: { params: { postId:
     await prisma.favorite.create({
       data: {
         userId,
-        postId
+        postId: numericPostId
       }
     })
 
