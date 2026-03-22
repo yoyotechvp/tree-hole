@@ -27,6 +27,7 @@ export default function CreatePost() {
         headers: {
           'Content-Type': 'application/json'
         },
+        credentials: 'include',
         body: JSON.stringify({ content })
       })
 

@@ -4,9 +4,28 @@ import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 
+interface Post {
+  id: number
+  content: string
+  createdAt: string
+  commentCount: number
+  likeCount: number
+  favoriteCount: number
+}
+
+interface Comment {
+  id: number
+  content: string
+  createdAt: string
+  user: {
+    id: number
+    username: string
+  }
+}
+
 export default function PostDetail({ params }: { params: { id: string } }) {
-  const [post, setPost] = useState<any>(null)
-  const [comments, setComments] = useState<any[]>([])
+  const [post, setPost] = useState<Post | null>(null)
+  const [comments, setComments] = useState<Comment[]>([])
   const [newComment, setNewComment] = useState('')
   const [isLoggedIn, setIsLoggedIn] = useState(false)
   const [liked, setLiked] = useState(false)
@@ -16,9 +35,14 @@ export default function PostDetail({ params }: { params: { id: string } }) {
   const router = useRouter()
 
   useEffect(() => {
-    const checkAuth = () => {
-      const token = document.cookie.includes('token')
-      setIsLoggedIn(token)
+    const checkAuth = async () => {
+      try {
+        const response = await fetch('/api/auth/me')
+        const data = await response.json()
+        setIsLoggedIn(data.authenticated)
+      } catch {
+        setIsLoggedIn(false)
+      }
     }
     checkAuth()
   }, [])
@@ -60,7 +84,8 @@ export default function PostDetail({ params }: { params: { id: string } }) {
 
     try {
       const response = await fetch(`/api/posts/${params.id}/like`, {
-        method: 'POST'
+        method: 'POST',
+        credentials: 'include'
       })
       const data = await response.json()
       setLiked(data.liked)
@@ -83,7 +108,8 @@ export default function PostDetail({ params }: { params: { id: string } }) {
 
     try {
       const response = await fetch(`/api/posts/${params.id}/favorite`, {
-        method: 'POST'
+        method: 'POST',
+        credentials: 'include'
       })
       const data = await response.json()
       setFavorited(data.favorited)
@@ -118,6 +144,7 @@ export default function PostDetail({ params }: { params: { id: string } }) {
         headers: {
           'Content-Type': 'application/json'
         },
+        credentials: 'include',
         body: JSON.stringify({ content: newComment })
       })
 

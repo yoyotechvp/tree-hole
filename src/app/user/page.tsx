@@ -6,18 +6,33 @@ import Link from 'next/link'
 
 type TabType = 'posts' | 'commented' | 'liked' | 'favorites'
 
+interface Post {
+  id: number
+  content: string
+  createdAt: string
+  commentCount: number
+  likeCount: number
+  favoriteCount: number
+}
+
 export default function UserCenter() {
   const [activeTab, setActiveTab] = useState<TabType>('posts')
-  const [posts, setPosts] = useState<any[]>([])
+  const [posts, setPosts] = useState<Post[]>([])
   const [loading, setLoading] = useState(false)
   const [isLoggedIn, setIsLoggedIn] = useState(false)
   const router = useRouter()
 
   useEffect(() => {
-    const checkAuth = () => {
-      const token = document.cookie.includes('token')
-      setIsLoggedIn(token)
-      if (!token) {
+    const checkAuth = async () => {
+      try {
+        const response = await fetch('/api/auth/me')
+        const data = await response.json()
+        setIsLoggedIn(data.authenticated)
+        if (!data.authenticated) {
+          router.push('/login')
+        }
+      } catch {
+        setIsLoggedIn(false)
         router.push('/login')
       }
     }

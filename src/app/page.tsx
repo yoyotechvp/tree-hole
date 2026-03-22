@@ -1,13 +1,22 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+
+interface Post {
+  id: number
+  content: string
+  createdAt: string
+  commentCount: number
+  likeCount: number
+  favoriteCount: number
+}
 
 export default function Home() {
   const [isLoggedIn, setIsLoggedIn] = useState(false)
   const [showNewContent, setShowNewContent] = useState(false)
-  const [posts, setPosts] = useState<any[]>([])
+  const [posts, setPosts] = useState<Post[]>([])
   const [loading, setLoading] = useState(false)
   const [hasMore, setHasMore] = useState(true)
   const [cursor, setCursor] = useState<number | null>(null)
@@ -16,8 +25,13 @@ export default function Home() {
 
   useEffect(() => {
     const checkAuth = async () => {
-      const token = document.cookie.includes('token')
-      setIsLoggedIn(token)
+      try {
+        const response = await fetch('/api/auth/me')
+        const data = await response.json()
+        setIsLoggedIn(data.authenticated)
+      } catch {
+        setIsLoggedIn(false)
+      }
     }
     checkAuth()
   }, [])
@@ -35,18 +49,16 @@ export default function Home() {
           setLatestPostTime(data.posts[0].createdAt)
         }
       } catch (error) {
-            setLoading(false)
-          }
-        }
+        console.error('Error fetching posts:', error)
+      } finally {
+        setLoading(false)
+      }
+    }
 
-        const interval = setInterval(() => {
-          checkNewContent()
-        }, 30000)
+    fetchPosts()
+  }, [])
 
-        return () => clearInterval(interval)
-      }, [latestPostTime])
-
-  const checkNewContent = async () => {
+  const checkNewContent = useCallback(async () => {
     if (!latestPostTime) return
 
     try {
@@ -58,7 +70,17 @@ export default function Home() {
     } catch (error) {
       console.error('Error checking new content:', error)
     }
-  }
+  }, [latestPostTime])
+
+  useEffect(() => {
+    if (!latestPostTime) return
+
+    const interval = setInterval(() => {
+      checkNewContent()
+    }, 30000)
+
+    return () => clearInterval(interval)
+  }, [latestPostTime, checkNewContent])
 
   const loadNewContent = async () => {
     if (!latestPostTime) return
@@ -96,7 +118,7 @@ export default function Home() {
 
   const handleLogout = async () => {
     try {
-      await fetch('/api/auth/logout', { method: 'POST' })
+      await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' })
       setIsLoggedIn(false)
       router.push('/')
     } catch (error) {
