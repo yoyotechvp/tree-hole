@@ -1,13 +1,14 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import type { Post } from '@/types'
 
 export default function Home() {
   const [isLoggedIn, setIsLoggedIn] = useState(false)
   const [showNewContent, setShowNewContent] = useState(false)
-  const [posts, setPosts] = useState<any[]>([])
+  const [posts, setPosts] = useState<Post[]>([])
   const [loading, setLoading] = useState(false)
   const [hasMore, setHasMore] = useState(true)
   const [cursor, setCursor] = useState<number | null>(null)
@@ -15,12 +16,28 @@ export default function Home() {
   const router = useRouter()
 
   useEffect(() => {
-    const checkAuth = async () => {
-      const token = document.cookie.includes('token')
-      setIsLoggedIn(token)
+    const checkAuth = () => {
+      if (typeof window !== 'undefined') {
+        const hasToken = document.cookie.includes('token=')
+        setIsLoggedIn(hasToken)
+      }
     }
     checkAuth()
   }, [])
+
+  const checkNewContent = useCallback(async () => {
+    if (!latestPostTime) return
+
+    try {
+      const response = await fetch(`/api/posts?after=${encodeURIComponent(latestPostTime)}`)
+      const data = await response.json()
+      if (data.posts.length > 0) {
+        setShowNewContent(true)
+      }
+    } catch (error) {
+      console.error('Error checking new content:', error)
+    }
+  }, [latestPostTime])
 
   useEffect(() => {
     const fetchPosts = async () => {
@@ -35,30 +52,20 @@ export default function Home() {
           setLatestPostTime(data.posts[0].createdAt)
         }
       } catch (error) {
-            setLoading(false)
-          }
-        }
-
-        const interval = setInterval(() => {
-          checkNewContent()
-        }, 30000)
-
-        return () => clearInterval(interval)
-      }, [latestPostTime])
-
-  const checkNewContent = async () => {
-    if (!latestPostTime) return
-
-    try {
-      const response = await fetch(`/api/posts?after=${encodeURIComponent(latestPostTime)}`)
-      const data = await response.json()
-      if (data.posts.length > 0) {
-        setShowNewContent(true)
+        console.error('Error fetching posts:', error)
+      } finally {
+        setLoading(false)
       }
-    } catch (error) {
-      console.error('Error checking new content:', error)
     }
-  }
+
+    fetchPosts()
+
+    const interval = setInterval(() => {
+      checkNewContent()
+    }, 30000)
+
+    return () => clearInterval(interval)
+  }, [checkNewContent])
 
   const loadNewContent = async () => {
     if (!latestPostTime) return

@@ -2,8 +2,9 @@ import { NextRequest } from 'next/server'
 import prisma from '@/lib/prisma'
 import { verifyToken } from '@/lib/auth'
 
-export async function GET(request: NextRequest, { params }: { params: { postId: string } }) {
+export async function GET(request: NextRequest, context: { params: Promise<{ postId: string }> }) {
   try {
+    const params = await context.params
     const postId = parseInt(params.postId)
 
     const comments = await prisma.comment.findMany({
@@ -32,8 +33,9 @@ export async function GET(request: NextRequest, { params }: { params: { postId: 
   }
 }
 
-export async function POST(request: NextRequest, { params }: { params: { postId: string } }) {
+export async function POST(request: NextRequest, context: { params: Promise<{ postId: string }> }) {
   try {
+    const params = await context.params
     const token = request.cookies.get('token')?.value
     const verifiedToken = verifyToken(token!)
     

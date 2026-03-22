@@ -3,22 +3,25 @@
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import type { Post } from '@/types'
 
 type TabType = 'posts' | 'commented' | 'liked' | 'favorites'
 
 export default function UserCenter() {
   const [activeTab, setActiveTab] = useState<TabType>('posts')
-  const [posts, setPosts] = useState<any[]>([])
+  const [posts, setPosts] = useState<Post[]>([])
   const [loading, setLoading] = useState(false)
   const [isLoggedIn, setIsLoggedIn] = useState(false)
   const router = useRouter()
 
   useEffect(() => {
     const checkAuth = () => {
-      const token = document.cookie.includes('token')
-      setIsLoggedIn(token)
-      if (!token) {
-        router.push('/login')
+      if (typeof window !== 'undefined') {
+        const hasToken = document.cookie.includes('token=')
+        setIsLoggedIn(hasToken)
+        if (!hasToken) {
+          router.push('/login')
+        }
       }
     }
     checkAuth()
