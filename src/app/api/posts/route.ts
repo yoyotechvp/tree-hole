@@ -147,15 +147,23 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const token = request.cookies.get('token')?.value
-    const verifiedToken = verifyToken(token!)
-    
+
+    if (!token) {
+      return new Response(JSON.stringify({ error: 'Unauthorized' }), {
+        status: 401,
+        headers: { 'Content-Type': 'application/json' }
+      })
+    }
+
+    const verifiedToken = verifyToken(token)
+
     if (!verifiedToken) {
       return new Response(JSON.stringify({ error: 'Unauthorized' }), {
         status: 401,
         headers: { 'Content-Type': 'application/json' }
       })
     }
-    
+
     const { userId } = verifiedToken
 
     const { content } = await request.json()

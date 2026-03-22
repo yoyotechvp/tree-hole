@@ -6,9 +6,18 @@ import Link from 'next/link'
 
 type TabType = 'posts' | 'commented' | 'liked' | 'favorites'
 
+interface Post {
+  id: number
+  content: string
+  createdAt: string
+  commentCount: number
+  likeCount: number
+  favoriteCount: number
+}
+
 export default function UserCenter() {
   const [activeTab, setActiveTab] = useState<TabType>('posts')
-  const [posts, setPosts] = useState<any[]>([])
+  const [posts, setPosts] = useState<Post[]>([])
   const [loading, setLoading] = useState(false)
   const [isLoggedIn, setIsLoggedIn] = useState(false)
   const router = useRouter()
@@ -77,7 +86,8 @@ export default function UserCenter() {
     { key: 'favorites', label: '我的收藏' }
   ]
 
-  return (<div className="min-h-screen bg-gray-100">
+  return (
+    <div className="min-h-screen bg-gray-100">
       <header className="bg-white shadow-sm">
         <div className="max-w-4xl mx-auto px-4 py-4 flex justify-between items-center">
           <h1 className="text-2xl font-bold text-gray-800">用户中心</h1>
@@ -91,7 +101,8 @@ export default function UserCenter() {
         <div className="bg-white rounded-lg shadow-md overflow-hidden">
           <div className="border-b border-gray-200">
             <nav className="flex">
-              {tabs.map((tab) => (<button
+              {tabs.map((tab) => (
+                <button
                   key={tab.key}
                   onClick={() => setActiveTab(tab.key)}
                   className={`flex-1 py-4 px-6 text-center font-medium transition-colors ${activeTab === tab.key
@@ -100,37 +111,46 @@ export default function UserCenter() {
                   `}
                 >
                   {tab.label}
-                </button>))}
+                </button>
+              ))}
             </nav>
           </div>
 
           <div className="p-6">
-            {loading ? (<div className="text-center text-gray-500 py-8">加载中...</div>) : posts.length > 0 ? (<div className="space-y-4">
-                  {posts.map((post) => (<div key={post.id} className="border border-gray-200 rounded-lg p-4 hover:border-blue-300 transition-colors">
-                      <Link href={`/posts/${post.id}`}>
-                        <p className="text-gray-800 mb-3 line-clamp-3">{post.content}</p>
-                        <div className="flex justify-between items-center text-sm text-gray-500">
-                          <span>{formatDate(post.createdAt)}</span>
-                          <div className="flex gap-4">
-                            <span className="flex items-center gap-1">
-                              <span>💬</span>
-                              <span>{post.commentCount}</span>
-                            </span>
-                            <span className="flex items-center gap-1">
-                              <span>❤️</span>
-                              <span>{post.likeCount}</span>
-                            </span>
-                            <span className="flex items-center gap-1">
-                              <span>⭐</span>
-                              <span>{post.favoriteCount}</span>
-                            </span>
-                          </div>
+            {loading ? (
+              <div className="text-center text-gray-500 py-8">加载中...</div>
+            ) : posts.length > 0 ? (
+              <div className="space-y-4">
+                {posts.map((post) => (
+                  <div key={post.id} className="border border-gray-200 rounded-lg p-4 hover:border-blue-300 transition-colors">
+                    <Link href={`/posts/${post.id}`}>
+                      <p className="text-gray-800 mb-3 line-clamp-3">{post.content}</p>
+                      <div className="flex justify-between items-center text-sm text-gray-500">
+                        <span>{formatDate(post.createdAt)}</span>
+                        <div className="flex gap-4">
+                          <span className="flex items-center gap-1">
+                            <span>💬</span>
+                            <span>{post.commentCount}</span>
+                          </span>
+                          <span className="flex items-center gap-1">
+                            <span>❤️</span>
+                            <span>{post.likeCount}</span>
+                          </span>
+                          <span className="flex items-center gap-1">
+                            <span>⭐</span>
+                            <span>{post.favoriteCount}</span>
+                          </span>
                         </div>
-                      </Link>
-                    </div>))}
-                </div>) : (<div className="text-center text-gray-500 py-8">
-                  暂无内容
-                </div>)}
+                      </div>
+                    </Link>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="text-center text-gray-500 py-8">
+                暂无内容
+              </div>
+            )}
           </div>
         </div>
       </main>

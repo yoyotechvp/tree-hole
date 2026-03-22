@@ -4,9 +4,28 @@ import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 
+interface Comment {
+  id: number
+  content: string
+  createdAt: string
+  user: {
+    id: number
+    username: string
+  }
+}
+
+interface Post {
+  id: number
+  content: string
+  createdAt: string
+  commentCount: number
+  likeCount: number
+  favoriteCount: number
+}
+
 export default function PostDetail({ params }: { params: { id: string } }) {
-  const [post, setPost] = useState<any>(null)
-  const [comments, setComments] = useState<any[]>([])
+  const [post, setPost] = useState<Post | null>(null)
+  const [comments, setComments] = useState<Comment[]>([])
   const [newComment, setNewComment] = useState('')
   const [isLoggedIn, setIsLoggedIn] = useState(false)
   const [liked, setLiked] = useState(false)
@@ -152,18 +171,23 @@ export default function PostDetail({ params }: { params: { id: string } }) {
   }
 
   if (loading) {
-    return (<div className="min-h-screen flex items-center justify-center bg-gray-100">
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-100">
         <div className="text-gray-600">加载中...</div>
-      </div>)
+      </div>
+    )
   }
 
   if (!post) {
-    return (<div className="min-h-screen flex items-center justify-center bg-gray-100">
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-100">
         <div className="text-gray-600">帖子不存在</div>
-      </div>)
+      </div>
+    )
   }
 
-  return (<div className="min-h-screen bg-gray-100">
+  return (
+    <div className="min-h-screen bg-gray-100">
       <header className="bg-white shadow-sm">
         <div className="max-w-4xl mx-auto px-4 py-4">
           <Link href="/" className="text-blue-600 hover:text-blue-800">
@@ -198,11 +222,14 @@ export default function PostDetail({ params }: { params: { id: string } }) {
 
         <div className="bg-white rounded-lg shadow-md p-6">
           <h3 className="text-xl font-bold text-gray-800 mb-4">评论 ({post.commentCount})</h3>
-          
-          {isLoggedIn && (<form onSubmit={handleCommentSubmit} className="mb-6">
-              {error && (<div className="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded">
+
+          {isLoggedIn && (
+            <form onSubmit={handleCommentSubmit} className="mb-6">
+              {error && (
+                <div className="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded">
                   {error}
-                </div>)}
+                </div>
+              )}
               <div className="flex gap-4">
                 <input
                   type="text"
@@ -218,19 +245,24 @@ export default function PostDetail({ params }: { params: { id: string } }) {
                   发表
                 </button>
               </div>
-            </form>)}
+            </form>
+          )}
 
           <div className="space-y-4">
-            {comments.map((comment) => (<div key={comment.id} className="border-b border-gray-200 pb-4">
+            {comments.map((comment) => (
+              <div key={comment.id} className="border-b border-gray-200 pb-4">
                 <div className="flex justify-between items-start mb-2">
                   <span className="font-medium text-gray-800">{comment.user.username}</span>
                   <span className="text-sm text-gray-500">{formatDate(comment.createdAt)}</span>
                 </div>
                 <p className="text-gray-700">{comment.content}</p>
-              </div>))}
-            {comments.length === 0 && (<div className="text-center text-gray-500 py-8">
+              </div>
+            ))}
+            {comments.length === 0 && (
+              <div className="text-center text-gray-500 py-8">
                 暂无评论，来发表第一条评论吧！
-              </div>)}
+              </div>
+            )}
           </div>
         </div>
       </main>
