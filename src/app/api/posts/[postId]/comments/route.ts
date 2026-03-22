@@ -2,12 +2,13 @@ import { NextRequest } from 'next/server'
 import prisma from '@/lib/prisma'
 import { verifyToken } from '@/lib/auth'
 
-export async function GET(request: NextRequest, { params }: { params: { postId: string } }) {
+export async function GET(request: NextRequest, context: { params: Promise<{ postId: string }> }) {
   try {
-    const postId = parseInt(params.postId)
+    const { postId } = await context.params
+    const numericPostId = parseInt(postId)
 
     const comments = await prisma.comment.findMany({
-      where: { postId },
+      where: { postId: numericPostId },
       orderBy: { createdAt: 'asc' },
       include: {
         user: {
@@ -32,10 +33,10 @@ export async function GET(request: NextRequest, { params }: { params: { postId: 
   }
 }
 
-export async function POST(request: NextRequest, { params }: { params: { postId: string } }) {
+export async function POST(request: NextRequest, context: { params: Promise<{ postId: string }> }) {
   try {
     const token = request.cookies.get('token')?.value
-    const verifiedToken = verifyToken(token!)
+    const verifiedToken = token ? verifyToken(token) : null
     
     if (!verifiedToken) {
       return new Response(JSON.stringify({ error: 'Unauthorized' }), {
@@ -46,7 +47,8 @@ export async function POST(request: NextRequest, { params }: { params: { postId:
     
     const { userId } = verifiedToken
 
-    const postId = parseInt(params.postId)
+    const { postId } = await context.params
+    const numericPostId = parseInt(postId)
     const { content } = await request.json()
 
     if (!content) {
@@ -60,7 +62,7 @@ export async function POST(request: NextRequest, { params }: { params: { postId:
       data: {
         content,
         userId,
-        postId
+        postId: numericPostId
       },
       include: {
         user: {
