@@ -147,7 +147,7 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const token = request.cookies.get('token')?.value
-    const verifiedToken = verifyToken(token!)
+    const verifiedToken = token ? verifyToken(token) : null
     
     if (!verifiedToken) {
       return new Response(JSON.stringify({ error: 'Unauthorized' }), {

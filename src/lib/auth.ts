@@ -21,7 +21,7 @@ export function generateToken(userId: number): string {
 export function verifyToken(token: string): { userId: number } | null {
   try {
     return jwt.verify(token, JWT_SECRET) as { userId: number }
-  } catch (error) {
+  } catch {
     return null
   }
 }
