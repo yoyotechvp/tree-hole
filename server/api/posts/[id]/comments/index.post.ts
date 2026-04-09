@@ -3,9 +3,10 @@ import { requireAuth } from '~/server/utils/auth';
 import type { ApiResponse, Comment } from '~/types';
 
 export default defineEventHandler(async (event) => {
+  const id = getRouterParam(event, 'id') as string;
+  const user = await requireAuth(event);
+
   try {
-    const id = getRouterParam(event, 'id') as string;
-    const user = await requireAuth(event);
     const body = await readBody(event);
     const { content } = body;
 

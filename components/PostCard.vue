@@ -53,13 +53,17 @@ const handleLike = async () => {
 
   try {
     if (liked.value) {
-      await $fetch(`/api/posts/${props.post.id}/like`, { method: 'DELETE' })
-      props.post.isLiked = false
-      props.post.likeCount--
+      const data = await $fetch<{ success: boolean; error?: string }>(`/api/posts/${props.post.id}/like`, { method: 'DELETE' })
+      if (data.success) {
+        props.post.isLiked = false
+        props.post.likeCount--
+      }
     } else {
-      await $fetch(`/api/posts/${props.post.id}/like`, { method: 'POST' })
-      props.post.isLiked = true
-      props.post.likeCount++
+      const data = await $fetch<{ success: boolean; error?: string }>(`/api/posts/${props.post.id}/like`, { method: 'POST' })
+      if (data.success) {
+        props.post.isLiked = true
+        props.post.likeCount++
+      }
     }
   } catch (err) {
     console.error('Like action failed', err)
@@ -79,11 +83,15 @@ const handleFavorite = async () => {
 
   try {
     if (favorited.value) {
-      await $fetch(`/api/posts/${props.post.id}/favorite`, { method: 'DELETE' })
-      props.post.isFavorited = false
+      const data = await $fetch<{ success: boolean; error?: string }>(`/api/posts/${props.post.id}/favorite`, { method: 'DELETE' })
+      if (data.success) {
+        props.post.isFavorited = false
+      }
     } else {
-      await $fetch(`/api/posts/${props.post.id}/favorite`, { method: 'POST' })
-      props.post.isFavorited = true
+      const data = await $fetch<{ success: boolean; error?: string }>(`/api/posts/${props.post.id}/favorite`, { method: 'POST' })
+      if (data.success) {
+        props.post.isFavorited = true
+      }
     }
   } catch (err) {
     console.error('Favorite action failed', err)
