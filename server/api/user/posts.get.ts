@@ -3,9 +3,9 @@ import { requireAuth } from '~/server/utils/auth';
 import type { ApiResponse, Post } from '~/types';
 
 export default defineEventHandler(async (event) => {
-  try {
-    const user = await requireAuth(event);
+  const user = await requireAuth(event);
 
+  try {
     const posts = await prisma.post.findMany({
       where: { authorId: user.id },
       orderBy: { createdAt: 'desc' },

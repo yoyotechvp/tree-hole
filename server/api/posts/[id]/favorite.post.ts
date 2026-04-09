@@ -3,10 +3,10 @@ import { requireAuth } from '~/server/utils/auth';
 import type { ApiResponse } from '~/types';
 
 export default defineEventHandler(async (event) => {
-  try {
-    const id = getRouterParam(event, 'id') as string;
-    const user = await requireAuth(event);
+  const id = getRouterParam(event, 'id') as string;
+  const user = await requireAuth(event);
 
+  try {
     const existingFavorite = await prisma.favorite.findUnique({
       where: {
         postId_userId: {
