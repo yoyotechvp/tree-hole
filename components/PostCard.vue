@@ -1,11 +1,14 @@
 <script setup lang="ts">
 import type { Post } from '~/types'
 
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   post: Post
   showActions?: boolean
   isLoggedIn?: boolean
-}>()
+}>(), {
+  showActions: true,
+  isLoggedIn: false,
+})
 
 const emit = defineEmits<{
   requireLogin: []
