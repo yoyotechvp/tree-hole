@@ -21,11 +21,6 @@ yarn-error.log*
 .fleet
 .idea
 
-# Local env files
-.env
-.env.*
-!.env.example
-
 # TypeScript
 *.tsbuildinfo
 
